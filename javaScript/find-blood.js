@@ -17,89 +17,65 @@ const OneDropSearch = {
     this.bindCardActions();
   },
 
-  bindFilters() {
-    // Blood group radio chips
-    document.querySelectorAll('input[name="blood_group"]').forEach(radio => {
-      radio.addEventListener('change', (e) => {
-        this.selectedGroup = e.target.value;
-        this.filterAndRender();
-        OneDropUI.showToast(`Filtered for blood group: ${this.selectedGroup}`, 'info', 2000);
-      });
+
+bindFilters() {
+  var radios = document.querySelectorAll(
+    'input[name="blood_group"]'
+  );
+
+  radios.forEach(function (radio) {
+    radio.addEventListener('change', function () {
+      OneDropSearch.selectedGroup = radio.value;
+      OneDropSearch.filterAndRender();
     });
+  });
 
-    // Source filter chips
-    const chips = Array.from(document.querySelectorAll('.filter-bar .filter-chip'));
-    chips.forEach(chip => {
-      chip.addEventListener('click', () => {
-        chips.forEach(c => {
-          c.classList.remove('active');
-          c.style.backgroundColor = '';
-          c.style.color = '';
-          c.style.borderColor = '';
-        });
-        chip.classList.add('active');
-        chip.style.backgroundColor = '#FEF2F2';
-        chip.style.color = '#EF4444';
-        chip.style.borderColor = '#FECACA';
-        this.selectedFilter = chip.textContent.trim();
-        this.filterAndRender();
-      });
+  var button = document.querySelector('.btn-search');
+
+  if (button) {
+    button.addEventListener('click', function () {
+      OneDropSearch.filterAndRender();
     });
+  }
+},
 
-    // Sort dropdown
-    const sortSelect = document.querySelector('.sort-wrapper select');
-    if (sortSelect) {
-      sortSelect.addEventListener('change', () => this.filterAndRender());
-    }
 
-    // Search button
-    const searchBtn = document.querySelector('.btn-search');
-    if (searchBtn) {
-      searchBtn.addEventListener('click', () => {
-        const loc = document.getElementById('location')?.value || 'City';
-        OneDropUI.showToast(`Searching ${this.selectedGroup} units near ${loc}...`, 'info');
-        this.filterAndRender();
-      });
-    }
-  },
+filterAndRender() {
+  var cards = document.querySelectorAll(
+    '.results-list .result-card'
+  );
 
-  filterAndRender() {
-    const resultCards = Array.from(document.querySelectorAll('.results-list .result-card'));
-    let matchCount = 0;
+  var count = 0;
+  var group = this.selectedGroup;
 
-    resultCards.forEach(card => {
-      const sourceName = card.querySelector('.source-name')?.textContent || '';
-      const pills = Array.from(card.querySelectorAll('.unit-pill'));
-      let hasGroup = pills.some(p => p.textContent.includes(this.selectedGroup));
+  cards.forEach(function (card) {
+    var pills = card.querySelectorAll('.unit-pill');
+    var found = false;
 
-      let matchesFilter = true;
-      if (this.selectedFilter === 'Blood Banks' &&
-          !sourceName.toLowerCase().includes('blood bank') &&
-          !sourceName.toLowerCase().includes('center')) {
-        matchesFilter = false;
-      }
-      if (this.selectedFilter === 'Hospitals' && !sourceName.toLowerCase().includes('hospital')) {
-        matchesFilter = false;
-      }
-
-      if (hasGroup && matchesFilter) {
-        card.style.display = '';
-        matchCount++;
-        pills.forEach(p => {
-          p.classList.toggle('highlight', p.textContent.includes(this.selectedGroup));
-        });
-      } else {
-        card.style.display = 'none';
+    pills.forEach(function (pill) {
+      if (pill.textContent.includes(group)) {
+        found = true;
       }
     });
 
-    const countHeader = document.querySelector('.results-list h3');
-    if (countHeader) {
-      countHeader.textContent = `${matchCount} Blood Sources Found for ${this.selectedGroup}`;
+    if (found) {
+      card.style.display = '';
+      count++;
+    } else {
+      card.style.display = 'none';
     }
+  });
 
-    this.renderDonorsGrid();
-  },
+  var heading = document.querySelector('.results-list h3');
+
+  if (heading) {
+    heading.textContent =
+      count + ' Blood Sources Found for ' + group;
+  }
+
+  this.renderDonorsGrid();
+},
+
 
   renderDonorsGrid() {
     const donorsGrid = document.querySelector('.donors-grid');
@@ -238,7 +214,8 @@ const OneDropSearch = {
         const phone = formBox.querySelector('input[type="tel"]')?.value;
 
         if (!hospital || !phone) {
-          OneDropUI.showToast('Please provide hospital name and contact phone.', 'error'); return;
+          OneDropUI.showToast('Please provide hospital name and contact phone.', 'error'); 
+          return;
         }
 
         const emergency = {
