@@ -142,6 +142,38 @@ const OneDropStore = {
     if (!localStorage.getItem(this.KEYS.COMMUNITY_STORIES)) {
       localStorage.setItem(this.KEYS.COMMUNITY_STORIES, JSON.stringify([]));
     }
+
+    this.syncFromDataJson();
+  },
+
+  async syncFromDataJson() {
+    try {
+      const urls = ['/api/users', '../data.json', './data.json', 'http://localhost:3000/api/users'];
+      for (const url of urls) {
+        try {
+          const res = await fetch(url);
+          if (res.ok) {
+            const dataUsers = await res.json();
+            if (Array.isArray(dataUsers) && dataUsers.length > 0) {
+              const currentUsers = this.get(this.KEYS.USERS) || [];
+              const existingEmails = new Set(currentUsers.map(u => (u.email || '').toLowerCase()));
+              let changed = false;
+              dataUsers.forEach(u => {
+                if (u && u.email && !existingEmails.has(u.email.toLowerCase())) {
+                  currentUsers.push(u);
+                  existingEmails.add(u.email.toLowerCase());
+                  changed = true;
+                }
+              });
+              if (changed) {
+                this.set(this.KEYS.USERS, currentUsers);
+              }
+              break;
+            }
+          }
+        } catch (e) {}
+      }
+    } catch (e) {}
   },
 
   get(key) {

@@ -469,3 +469,44 @@ footer{
   .section{ padding: 56px 20px; }
   .section-head h2{ font-size: 26px; }
 }
+/* Community Story Enhancements */
+.donor-card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.donor-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px rgba(185, 28, 28, 0.08);
+}
+.donor-card.newly-added {
+  animation: storyCardEntrance 0.5s ease-out;
+  border-color: #dc2626;
+  box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.15);
+}
+@keyframes storyCardEntrance {
+  0% { opacity: 0; transform: translateY(-16px) scale(0.96); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+.story-form-group {
+  margin-bottom: 14px;
+}
+.story-form-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  display: block;
+  margin-bottom: 5px;
+  color: #374151;
+}
+.story-form-input, .story-form-select, .story-form-textarea {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 0.9rem;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.story-form-input:focus, .story-form-select:focus, .story-form-textarea:focus {
+  outline: none;
+  border-color: #dc2626;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
+}

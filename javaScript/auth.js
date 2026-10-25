@@ -19,6 +19,31 @@ const OneDropAuth = {
     setTimeout(() => window.location.reload(), 800);
   },
 
+  /** Helper to communicate with backend API (server.js) */
+  async requestApi(endpoint, options = {}) {
+    const urls = [endpoint];
+    if (typeof window !== 'undefined' && window.location.origin !== 'http://localhost:3000') {
+      urls.push(`http://localhost:3000${endpoint}`);
+    }
+
+    for (const url of urls) {
+      try {
+        const res = await fetch(url, {
+          ...options,
+          headers: {
+            'Content-Type': 'application/json',
+            ...(options.headers || {})
+          }
+        });
+        const data = await res.json();
+        return { ok: res.ok, status: res.status, data };
+      } catch (err) {
+        // try next endpoint fallback
+      }
+    }
+    return null;
+  },
+
   /** Updates navbar across ALL pages to reflect current login state */
   updateNavbar() {
     const user = this.getCurrentUser();
@@ -90,7 +115,7 @@ const OneDropAuth = {
       captchaCodeBox.parentNode.insertBefore(refreshBtn, captchaCodeBox.nextSibling);
     }
 
-    form.addEventListener('submit', (e) => {
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
 
       const firstName = document.getElementById('signup-first-name').value.trim();
@@ -120,9 +145,40 @@ const OneDropAuth = {
         OneDropUI.showToast('Please agree to the terms and conditions.', 'error'); return;
       }
 
+      const payload = { firstName, lastName, email, phone, password };
+
+      // 1. Try to save credentials via backend server (writes directly into data.json)
+      const apiResult = await OneDropAuth.requestApi('/api/signup', {
+        method: 'POST',
+        body: JSON.stringify(payload)
+      });
+
+      if (apiResult) {
+        if (!apiResult.ok) {
+          OneDropUI.showToast(apiResult.data?.message || 'Sign up failed.', 'error');
+          return;
+        }
+
+        const newUser = apiResult.data.user;
+
+        // Keep local storage in sync
+        const users = OneDropStore.get(OneDropStore.KEYS.USERS) || [];
+        if (!users.find(u => u.email === newUser.email)) {
+          users.push(newUser);
+          OneDropStore.set(OneDropStore.KEYS.USERS, users);
+        }
+        OneDropAuth.setCurrentUser(newUser);
+
+        OneDropUI.showToast(`Welcome to One Drop, ${firstName}! Credentials saved to data.json.`, 'success');
+        setTimeout(() => { window.location.href = 'index.html'; }, 1200);
+        return;
+      }
+
+      // 2. Fallback when opened without node server (localStorage)
       const users = OneDropStore.get(OneDropStore.KEYS.USERS) || [];
       if (users.find(u => u.email === email)) {
-        OneDropUI.showToast('An account with this email already exists. Please Sign In.', 'error'); return;
+        OneDropUI.showToast('An account with this email already exists. Please Sign In.', 'error');
+        return;
       }
 
       const newUser = {
@@ -134,7 +190,7 @@ const OneDropAuth = {
       OneDropStore.set(OneDropStore.KEYS.USERS, users);
       OneDropAuth.setCurrentUser(newUser);
 
-      OneDropUI.showToast(`Welcome to One Drop, ${firstName}! Account created.`, 'success');
+      OneDropUI.showToast(`Welcome, ${firstName}! (Run "npm start" to save directly to data.json)`, 'success');
       setTimeout(() => { window.location.href = 'index.html'; }, 1200);
     });
   },
@@ -172,7 +228,7 @@ const OneDropAuth = {
     });
     form.parentNode.insertBefore(demoHelper, form);
 
-    form.addEventListener('submit', (e) => {
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
 
       const email = document.getElementById('signin-email').value.trim().toLowerCase();
@@ -186,15 +242,33 @@ const OneDropAuth = {
         OneDropUI.generateCaptcha('signin-captcha-code'); return;
       }
 
-      const users = OneDropStore.get(OneDropStore.KEYS.USERS) || [];
-      const user = users.find(u => u.email === email && u.password === password);
+      let user = null;
+
+      // 1. Try server verification (from data.json)
+      const apiResult = await OneDropAuth.requestApi('/api/login', {
+        method: 'POST',
+        body: JSON.stringify({ email, password })
+      });
+
+      if (apiResult) {
+        if (!apiResult.ok) {
+          OneDropUI.showToast(apiResult.data?.message || 'Invalid email or password.', 'error');
+          return;
+        }
+        user = apiResult.data.user;
+      } else {
+        // 2. Fallback to local store
+        const users = OneDropStore.get(OneDropStore.KEYS.USERS) || [];
+        user = users.find(u => u.email === email && u.password === password);
+      }
 
       if (!user) {
-        OneDropUI.showToast('Invalid email or password. Please check your credentials.', 'error'); return;
+        OneDropUI.showToast('Invalid email or password. Please check your credentials.', 'error');
+        return;
       }
 
       OneDropAuth.setCurrentUser(user);
-      if (rememberMe) {
+      if (rememberMe){
         localStorage.setItem('onedrop_remembered_email', email);
       } else {
         localStorage.removeItem('onedrop_remembered_email');

@@ -150,6 +150,45 @@ const OneDropWhyDonate = {
     });
   },
 
+  /**
+   * Evaluates donor assessment asynchronously using a JavaScript Promise.
+   * Simulates clinical database verification and returns score & review data.
+   */
+  evaluateEligibility(userAnswers) {
+    return new Promise((resolve) => {
+      let correctCount = 0;
+      const reviewDetails = [];
+
+      this.questions.forEach((q, idx) => {
+        const userAns = userAnswers[idx];
+        const isCorrect = userAns === q.correctIndex;
+        if (isCorrect) correctCount++;
+
+        reviewDetails.push({
+          num: idx + 1,
+          question: q.question,
+          userChoice: q.options[userAns],
+          correctChoice: q.options[q.correctIndex],
+          isCorrect,
+          explanation: q.explanation
+        });
+      });
+
+      const marks = correctCount * 10;
+      const isEligible = marks >= 80;
+
+      // Asynchronous delay to simulate clinical verification
+      setTimeout(() => {
+        resolve({
+          marks,
+          correctCount,
+          isEligible,
+          reviewDetails
+        });
+      }, 800);
+    });
+  },
+
   openQuizModal() {
     const questionsHtml = this.questions.map((q, qIdx) => `
       <div class="quiz-q-box" id="quiz-q-${qIdx}">
@@ -248,148 +287,140 @@ const OneDropWhyDonate = {
         return;
       }
 
-      // Calculate score
-      let correctCount = 0;
-      const reviewDetails = [];
-
-      this.questions.forEach((q, idx) => {
-        const userAns = userAnswers[idx];
-        const isCorrect = userAns === q.correctIndex;
-        if (isCorrect) correctCount++;
-
-        reviewDetails.push({
-          num: idx + 1,
-          question: q.question,
-          userChoice: q.options[userAns],
-          correctChoice: q.options[q.correctIndex],
-          isCorrect,
-          explanation: q.explanation
-        });
-      });
-
-      const marks = correctCount * 10;
-      const isEligible = marks >= 80;
-
-      // Hide form and show results
-      form.style.display = 'none';
-      const resultSection = document.getElementById('quiz-result-section');
-      resultSection.style.display = 'block';
-
-      if (isEligible) {
-        resultSection.innerHTML = `
-          <div class="quiz-result-card pass">
-            <div style="font-size:2.8rem;margin-bottom:8px;">🎉</div>
-            <h3 style="font-size:1.4rem;font-weight:800;margin-bottom:6px;">CONGRATULATIONS!</h3>
-            <p style="font-size:1rem;margin-bottom:12px;">You are fully <strong>ELIGIBLE</strong> to donate blood!</p>
-            
-            <div class="quiz-result-score">${marks} / 100 Marks</div>
-            <div style="font-size:0.95rem;font-weight:700;margin-bottom:16px;">
-              Score: ${marks}% (Threshold: &ge; 80% — PASSED)
-            </div>
-
-            <p style="font-size:0.9rem;line-height:1.6;color:#065f46;max-width:480px;margin:0 auto 20px;">
-              You answered <strong>${correctCount} out of 10</strong> questions correctly. Your health knowledge and clinical status meet standard donation guidelines.
-            </p>
-
-            <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
-              <a href="become-a-donar.html" class="btn-continue" style="display:inline-block;text-decoration:none;background:#10b981;color:#fff;padding:12px 24px;border-radius:10px;font-weight:700;">
-                Register as a Donor Now &rarr;
-              </a>
-              <button type="button" id="review-answers-btn" style="background:#fff;border:1px solid #10b981;color:#065f46;padding:12px 20px;border-radius:10px;font-weight:600;cursor:pointer;">
-                Review Answers (${correctCount}/10)
-              </button>
-            </div>
-          </div>
-          <div id="quiz-review-container" style="display:none;margin-top:20px;"></div>
-        `;
-        OneDropUI.showToast(`Passed with ${marks}/100 Marks! You are eligible to donate.`, 'success', 5000);
-      } else {
-        resultSection.innerHTML = `
-          <div class="quiz-result-card fail">
-            <div style="font-size:2.8rem;margin-bottom:8px;">⚠️</div>
-            <h3 style="font-size:1.4rem;font-weight:800;margin-bottom:6px;">ELIGIBILITY NOT MET</h3>
-            <p style="font-size:1rem;margin-bottom:12px;">You scored below the passing threshold of <strong>80 Marks</strong>.</p>
-            
-            <div class="quiz-result-score">${marks} / 100 Marks</div>
-            <div style="font-size:0.95rem;font-weight:700;margin-bottom:16px;">
-              Score: ${marks}% (Required: &ge; 80% — NOT PASSED)
-            </div>
-
-            <p style="font-size:0.9rem;line-height:1.6;color:#991b1b;max-width:480px;margin:0 auto 20px;">
-              You answered <strong>${correctCount} out of 10</strong> questions correctly. To ensure donor and patient safety, candidates must score at least 80 marks.
-            </p>
-
-            <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
-              <button type="button" id="quiz-retry-btn" class="btn-continue" style="background:#dc2626;color:#fff;border:none;padding:12px 24px;border-radius:10px;font-weight:700;cursor:pointer;">
-                🔄 Retake Assessment Test
-              </button>
-              <button type="button" id="review-answers-btn" style="background:#fff;border:1px solid #dc2626;color:#991b1b;padding:12px 20px;border-radius:10px;font-weight:600;cursor:pointer;">
-                Review Explanations
-              </button>
-            </div>
-          </div>
-          <div id="quiz-review-container" style="display:none;margin-top:20px;"></div>
-        `;
-        OneDropUI.showToast(`Scored ${marks}/100 Marks. Need >= 80 to qualify.`, 'error', 5000);
+      // Loading state on submit button while Promise evaluates
+      const submitBtn = document.getElementById('quiz-submit-btn');
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '⏳ Verifying Assessment...';
       }
 
-      // Review Answers Toggle
-      const reviewBtn = document.getElementById('review-answers-btn');
-      const reviewBox = document.getElementById('quiz-review-container');
-      if (reviewBtn && reviewBox) {
-        reviewBtn.addEventListener('click', () => {
-          const isHidden = reviewBox.style.display === 'none';
-          reviewBox.style.display = isHidden ? 'block' : 'none';
-          reviewBtn.textContent = isHidden ? 'Hide Explanations' : 'Review Explanations';
+      // Evaluate eligibility asynchronously using Promise
+      this.evaluateEligibility(userAnswers).then(({ marks, correctCount, isEligible, reviewDetails }) => {
+        // Hide form and show results
+        form.style.display = 'none';
+        const resultSection = document.getElementById('quiz-result-section');
+        resultSection.style.display = 'block';
 
-          if (isHidden && reviewBox.children.length === 0) {
-            reviewBox.innerHTML = `
-              <h4 style="font-size:1.1rem;margin-bottom:14px;color:#111827;border-bottom:1px solid #e5e7eb;padding-bottom:8px;">
-                Detailed Question Review & Explanations
-              </h4>
-              <div style="max-height:40vh;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding-right:6px;">
-                ${reviewDetails.map(r => `
-                  <div style="padding:12px 14px;border-radius:10px;background:${r.isCorrect ? '#f0fdf4' : '#fef2f2'};border:1px solid ${r.isCorrect ? '#86efac' : '#fca5a5'};">
-                    <div style="font-weight:700;font-size:0.9rem;color:#111827;margin-bottom:6px;">
-                      ${r.isCorrect ? '✅' : '❌'} ${r.question}
-                    </div>
-                    <div style="font-size:0.83rem;margin-bottom:4px;">
-                      Your choice: <strong>${r.userChoice}</strong>
-                    </div>
-                    ${!r.isCorrect ? `
-                      <div style="font-size:0.83rem;color:#059669;margin-bottom:4px;">
-                        Correct answer: <strong>${r.correctChoice}</strong>
-                      </div>
-                    ` : ''}
-                    <div style="font-size:0.8rem;color:#6b7280;margin-top:6px;font-style:italic;">
-                      💡 ${r.explanation}
-                    </div>
-                  </div>
-                `).join('')}
+        if (isEligible) {
+          resultSection.innerHTML = `
+            <div class="quiz-result-card pass">
+              <div style="font-size:2.8rem;margin-bottom:8px;">🎉</div>
+              <h3 style="font-size:1.4rem;font-weight:800;margin-bottom:6px;">CONGRATULATIONS!</h3>
+              <p style="font-size:1rem;margin-bottom:12px;">You are fully <strong>ELIGIBLE</strong> to donate blood!</p>
+              
+              <div class="quiz-result-score">${marks} / 100 Marks</div>
+              <div style="font-size:0.95rem;font-weight:700;margin-bottom:16px;">
+                Score: ${marks}% (Threshold: &ge; 80% — PASSED)
               </div>
-            `;
-          }
-        });
-      }
 
-      // Retry Button
-      const retryBtn = document.getElementById('quiz-retry-btn');
-      if (retryBtn) {
-        retryBtn.addEventListener('click', () => {
-          form.reset();
-          form.querySelectorAll('.quiz-opt-label').forEach(lbl => lbl.classList.remove('selected'));
-          form.querySelectorAll('.quiz-q-box').forEach(b => {
-            b.style.borderColor = '#e5e7eb';
-            b.style.background = '#f9fafb';
+              <p style="font-size:0.9rem;line-height:1.6;color:#065f46;max-width:480px;margin:0 auto 20px;">
+                You answered <strong>${correctCount} out of 10</strong> questions correctly. Your health knowledge and clinical status meet standard donation guidelines.
+              </p>
+
+              <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+                <a href="become-a-donar.html" class="btn-continue" style="display:inline-block;text-decoration:none;background:#10b981;color:#fff;padding:12px 24px;border-radius:10px;font-weight:700;">
+                  Register as a Donor Now &rarr;
+                </a>
+                <button type="button" id="review-answers-btn" style="background:#fff;border:1px solid #10b981;color:#065f46;padding:12px 20px;border-radius:10px;font-weight:600;cursor:pointer;">
+                  Review Answers (${correctCount}/10)
+                </button>
+              </div>
+            </div>
+            <div id="quiz-review-container" style="display:none;margin-top:20px;"></div>
+          `;
+          OneDropUI.showToast(`Passed with ${marks}/100 Marks! You are eligible to donate.`, 'success', 5000);
+        } else {
+          resultSection.innerHTML = `
+            <div class="quiz-result-card fail">
+              <div style="font-size:2.8rem;margin-bottom:8px;">⚠️</div>
+              <h3 style="font-size:1.4rem;font-weight:800;margin-bottom:6px;">ELIGIBILITY NOT MET</h3>
+              <p style="font-size:1rem;margin-bottom:12px;">You scored below the passing threshold of <strong>80 Marks</strong>.</p>
+              
+              <div class="quiz-result-score">${marks} / 100 Marks</div>
+              <div style="font-size:0.95rem;font-weight:700;margin-bottom:16px;">
+                Score: ${marks}% (Required: &ge; 80% — NOT PASSED)
+              </div>
+
+              <p style="font-size:0.9rem;line-height:1.6;color:#991b1b;max-width:480px;margin:0 auto 20px;">
+                You answered <strong>${correctCount} out of 10</strong> questions correctly. To ensure donor and patient safety, candidates must score at least 80 marks.
+              </p>
+
+              <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+                <button type="button" id="quiz-retry-btn" class="btn-continue" style="background:#dc2626;color:#fff;border:none;padding:12px 24px;border-radius:10px;font-weight:700;cursor:pointer;">
+                  🔄 Retake Assessment Test
+                </button>
+                <button type="button" id="review-answers-btn" style="background:#fff;border:1px solid #dc2626;color:#991b1b;padding:12px 20px;border-radius:10px;font-weight:600;cursor:pointer;">
+                  Review Explanations
+                </button>
+              </div>
+            </div>
+            <div id="quiz-review-container" style="display:none;margin-top:20px;"></div>
+          `;
+          OneDropUI.showToast(`Scored ${marks}/100 Marks. Need >= 80 to qualify.`, 'error', 5000);
+        }
+
+        // Review Answers Toggle
+        const reviewBtn = document.getElementById('review-answers-btn');
+        const reviewBox = document.getElementById('quiz-review-container');
+        if (reviewBtn && reviewBox) {
+          reviewBtn.addEventListener('click', () => {
+            const isHidden = reviewBox.style.display === 'none';
+            reviewBox.style.display = isHidden ? 'block' : 'none';
+            reviewBtn.textContent = isHidden ? 'Hide Explanations' : 'Review Explanations';
+
+            if (isHidden && reviewBox.children.length === 0) {
+              reviewBox.innerHTML = `
+                <h4 style="font-size:1.1rem;margin-bottom:14px;color:#111827;border-bottom:1px solid #e5e7eb;padding-bottom:8px;">
+                  Detailed Question Review & Explanations
+                </h4>
+                <div style="max-height:40vh;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding-right:6px;">
+                  ${reviewDetails.map(r => `
+                    <div style="padding:12px 14px;border-radius:10px;background:${r.isCorrect ? '#f0fdf4' : '#fef2f2'};border:1px solid ${r.isCorrect ? '#86efac' : '#fca5a5'};">
+                      <div style="font-weight:700;font-size:0.9rem;color:#111827;margin-bottom:6px;">
+                        ${r.isCorrect ? '✅' : '❌'} ${r.question}
+                      </div>
+                      <div style="font-size:0.83rem;margin-bottom:4px;">
+                        Your choice: <strong>${r.userChoice}</strong>
+                      </div>
+                      ${!r.isCorrect ? `
+                        <div style="font-size:0.83rem;color:#059669;margin-bottom:4px;">
+                          Correct answer: <strong>${r.correctChoice}</strong>
+                        </div>
+                      ` : ''}
+                      <div style="font-size:0.8rem;color:#6b7280;margin-top:6px;font-style:italic;">
+                        💡 ${r.explanation}
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              `;
+            }
           });
-          if (answeredCountEl) answeredCountEl.textContent = '0';
-          form.style.display = 'block';
-          resultSection.style.display = 'none';
-          resultSection.innerHTML = '';
-          const scroll = document.getElementById('quiz-scroll-body');
-          if (scroll) scroll.scrollTop = 0;
-        });
-      }
+        }
+
+        // Retry Button
+        const retryBtn = document.getElementById('quiz-retry-btn');
+        if (retryBtn) {
+          retryBtn.addEventListener('click', () => {
+            if (submitBtn) {
+              submitBtn.disabled = false;
+              submitBtn.innerHTML = 'Submit & Check Eligibility &rarr;';
+            }
+            form.reset();
+            form.querySelectorAll('.quiz-opt-label').forEach(lbl => lbl.classList.remove('selected'));
+            form.querySelectorAll('.quiz-q-box').forEach(b => {
+              b.style.borderColor = '#e5e7eb';
+              b.style.background = '#f9fafb';
+            });
+            if (answeredCountEl) answeredCountEl.textContent = '0';
+            form.style.display = 'block';
+            resultSection.style.display = 'none';
+            resultSection.innerHTML = '';
+            const scroll = document.getElementById('quiz-scroll-body');
+            if (scroll) scroll.scrollTop = 0;
+          });
+        }
+      });
     });
   }
 };

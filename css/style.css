@@ -1448,3 +1448,25 @@ font-size: 8px;
 }
  
 
+
+/* Global Modal Button Style */
+.btn-continue {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #fff;
+  padding: 12px 24px;
+  border: none;
+  border-radius: 999px;
+  background: #dc2626;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.1s ease;
+}
+.btn-continue:hover {
+  background: #b91c1c;
+  transform: translateY(-1px);
+}

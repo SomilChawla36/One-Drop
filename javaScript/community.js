@@ -7,7 +7,7 @@
 
 const OneDropCommunity = {
   init() {
-    if (!document.getElementById('drives')) return;
+    if (!document.getElementById('drives') && !document.querySelector('.donor-grid')) return;
     this._initDriveBookings();
     this._initStoryWall();
   },
@@ -35,23 +35,24 @@ const OneDropCommunity = {
       row.addEventListener('click', () => {
         const curBookings = OneDropStore.get(OneDropStore.KEYS.DRIVE_BOOKINGS) || {};
         if (curBookings[driveKey]) {
-          OneDropUI.showToast(`You have already registered for: ${title}`, 'info'); return;
+          OneDropUI.showToast(`You have already registered for: ${title}`, 'info');
+          return;
         }
 
         const user = OneDropAuth.getCurrentUser();
 
         OneDropUI.showModal(`Register for ${title}`, `
           <div style="font-size:.95rem;color:#374151;line-height:1.7;">
-            <p>Join fellow donors at <strong>${title}</strong>.</p>
-            <div style="margin:16px 0;">
-              <label style="display:block;font-size:.8rem;font-weight:600;margin-bottom:4px;">Your Name</label>
-              <input type="text" id="drive-rsvp-name" value="${user ? user.firstName + ' ' + user.lastName : ''}"
-                placeholder="Full Name" style="width:100%;padding:10px;border:1px solid #d1d5db;border-radius:8px;">
+            <p style="margin-bottom:14px;">Join fellow donors at <strong>${this._escapeHtml(title)}</strong>.</p>
+            <div class="story-form-group">
+              <label class="story-form-label">Your Name</label>
+              <input type="text" id="drive-rsvp-name" value="${user ? this._escapeHtml(user.firstName + ' ' + user.lastName) : ''}"
+                placeholder="Full Name" class="story-form-input">
             </div>
-            <div style="margin-bottom:20px;">
-              <label style="display:block;font-size:.8rem;font-weight:600;margin-bottom:4px;">Phone Number</label>
-              <input type="tel" id="drive-rsvp-phone" value="${user?.phone || ''}"
-                placeholder="Phone" style="width:100%;padding:10px;border:1px solid #d1d5db;border-radius:8px;">
+            <div class="story-form-group" style="margin-bottom:20px;">
+              <label class="story-form-label">Phone Number</label>
+              <input type="tel" id="drive-rsvp-phone" value="${user?.phone ? this._escapeHtml(user.phone) : ''}"
+                placeholder="Phone Number" class="story-form-input">
             </div>
             <button type="button" class="btn-continue" id="drive-confirm-btn" style="width:100%;justify-content:center;">
               Confirm Slot RSVP
@@ -61,7 +62,10 @@ const OneDropCommunity = {
 
         document.getElementById('drive-confirm-btn')?.addEventListener('click', () => {
           const rName = document.getElementById('drive-rsvp-name')?.value.trim();
-          if (!rName) { OneDropUI.showToast('Please enter your name.', 'error'); return; }
+          if (!rName) {
+            OneDropUI.showToast('Please enter your name.', 'error');
+            return;
+          }
 
           curBookings[driveKey] = { name: rName, time: new Date().toISOString() };
           OneDropStore.set(OneDropStore.KEYS.DRIVE_BOOKINGS, curBookings);
@@ -83,93 +87,186 @@ const OneDropCommunity = {
     const wallSection = document.querySelector('.donor-grid');
     if (!wallSection) return;
 
-    // Load previously submitted stories first
+    // Load and prepend existing user stories from storage
     const userStories = OneDropStore.get(OneDropStore.KEYS.COMMUNITY_STORIES) || [];
     userStories.forEach(s => wallSection.prepend(this._buildStoryCard(s)));
 
-    // Add "Share Your Story" button
-    const wallHead = document.querySelector('.section-alt .section-head');
-    if (wallHead) {
-      const shareBtn = document.createElement('button');
-      shareBtn.type = 'button';
-      shareBtn.className = 'btn btn-ghost';
-      shareBtn.style.cssText = 'margin-top:16px;display:inline-flex;cursor:pointer;';
-      shareBtn.innerHTML = '✍️ Share Your Donor Story';
+    // Bind triggers in DOM
+    const openBtns = document.querySelectorAll('#hero-share-story-btn, #open-story-modal-btn');
+    openBtns.forEach(btn => {
+      btn.addEventListener('click', () => this._openStoryModal(wallSection));
+    });
 
-      shareBtn.addEventListener('click', () => this._openStoryModal(wallSection));
-      wallHead.appendChild(shareBtn);
+    // Fallback if no button exists in HTML
+    if (openBtns.length === 0) {
+      const wallHead = document.querySelector('.section-alt .section-head');
+      if (wallHead) {
+        const shareBtn = document.createElement('button');
+        shareBtn.type = 'button';
+        shareBtn.className = 'btn btn-primary';
+        shareBtn.style.cssText = 'margin-top:16px;display:inline-flex;cursor:pointer;';
+        shareBtn.innerHTML = `
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;margin-right:8px;"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          Share Your Donor Story
+        `;
+        shareBtn.addEventListener('click', () => this._openStoryModal(wallSection));
+        wallHead.appendChild(shareBtn);
+      }
     }
   },
 
   _openStoryModal(wallSection) {
     const user = OneDropAuth.getCurrentUser();
+    const defaultName = user ? `${user.firstName || ''} ${user.lastName || ''}`.trim() : '';
+
     OneDropUI.showModal('Share Your Story', `
       <div style="font-size:.95rem;color:#374151;">
-        <div style="margin-bottom:12px;">
-          <label style="font-size:.8rem;font-weight:600;display:block;margin-bottom:4px;">Your Name</label>
-          <input type="text" id="story-name" value="${user ? user.firstName + ' ' + user.lastName : ''}"
-            placeholder="e.g. Aryan K." style="width:100%;padding:8px 12px;border:1px solid #d1d5db;border-radius:8px;">
+        <p style="margin-bottom:16px;color:#6b7280;font-size:0.88rem;line-height:1.5;">
+          Inspire someone to take the leap and donate blood. Tell your community why you donate.
+        </p>
+
+        <div class="story-form-group">
+          <label class="story-form-label">Your Name <span style="color:#dc2626;">*</span></label>
+          <input type="text" id="story-name" value="${this._escapeHtml(defaultName)}"
+            placeholder="e.g. Aryan Kapoor" class="story-form-input" required>
         </div>
-        <div style="margin-bottom:12px;">
-          <label style="font-size:.8rem;font-weight:600;display:block;margin-bottom:4px;">City</label>
-          <input type="text" id="story-city" placeholder="e.g. Mumbai"
-            style="width:100%;padding:8px 12px;border:1px solid #d1d5db;border-radius:8px;">
+
+        <div class="story-form-group">
+          <label class="story-form-label">City / Location</label>
+          <input type="text" id="story-city" placeholder="e.g. Chandigarh, Punjab"
+            class="story-form-input">
         </div>
-        <div style="margin-bottom:12px;">
-          <label style="font-size:.8rem;font-weight:600;display:block;margin-bottom:4px;">Badge / Experience</label>
-          <select id="story-badge" style="width:100%;padding:8px 12px;border:1px solid #d1d5db;border-radius:8px;">
-            <option>First-Time Hero</option>
-            <option>Regular Donor</option>
-            <option>5-Time Donor</option>
-            <option>Drive Organizer</option>
+
+        <div class="story-form-group">
+          <label class="story-form-label">Donor Badge / Milestone</label>
+          <select id="story-badge" class="story-form-select">
+            <option value="First-Time Hero">First-Time Hero</option>
+            <option value="Regular Donor">Regular Donor</option>
+            <option value="5-Time Donor">5-Time Donor</option>
+            <option value="10-Time Donor">10-Time Donor</option>
+            <option value="Drive Organizer">Drive Organizer</option>
+            <option value="Life Saver">Life Saver</option>
           </select>
         </div>
-        <div style="margin-bottom:18px;">
-          <label style="font-size:.8rem;font-weight:600;display:block;margin-bottom:4px;">Your Quote / Story</label>
-          <textarea id="story-quote" rows="3" placeholder="Tell us what motivates you to donate blood..."
-            style="width:100%;padding:8px 12px;border:1px solid #d1d5db;border-radius:8px;font-family:inherit;"></textarea>
+
+        <div class="story-form-group" style="margin-bottom:20px;">
+          <label class="story-form-label">Your Story / Quote <span style="color:#dc2626;">*</span></label>
+          <textarea id="story-quote" rows="4" placeholder="What motivated you to donate? How did you feel knowing your blood saved someone's life?"
+            class="story-form-textarea" required></textarea>
         </div>
-        <button type="button" class="btn-continue" id="submit-story-btn" style="width:100%;justify-content:center;">
-          Post to Community Wall
-        </button>
+
+        <div style="display:flex;gap:12px;justify-content:flex-end;">
+          <button type="button" class="btn btn-ghost" id="story-cancel-btn" style="padding:10px 20px;font-size:0.9rem;">
+            Cancel
+          </button>
+          <button type="button" class="btn-continue" id="submit-story-btn">
+            Publish to Community Wall
+          </button>
+        </div>
       </div>
     `);
 
+    // Cancel button
+    document.getElementById('story-cancel-btn')?.addEventListener('click', () => {
+      document.getElementById('od-global-modal')?.remove();
+    });
+
+    // Submit button
     document.getElementById('submit-story-btn')?.addEventListener('click', () => {
       const name = document.getElementById('story-name')?.value.trim();
       const city = document.getElementById('story-city')?.value.trim() || 'Community Member';
-      const badge = document.getElementById('story-badge')?.value;
+      const badge = document.getElementById('story-badge')?.value || 'Regular Donor';
       const quote = document.getElementById('story-quote')?.value.trim();
 
-      if (!name || !quote) {
-        OneDropUI.showToast('Please provide your name and quote.', 'error'); return;
+      if (!name) {
+        OneDropUI.showToast('Please enter your name.', 'error');
+        document.getElementById('story-name')?.focus();
+        return;
       }
 
-      const story = { name, city, badge, quote, initials: name.slice(0, 2).toUpperCase() };
+      if (!quote) {
+        OneDropUI.showToast('Please write a short quote or story to share.', 'error');
+        document.getElementById('story-quote')?.focus();
+        return;
+      }
+
+      const initials = this._getInitials(name);
+      const story = {
+        id: 'story_' + Date.now(),
+        name,
+        city,
+        badge,
+        quote,
+        initials,
+        createdAt: new Date().toISOString()
+      };
+
       const stories = OneDropStore.get(OneDropStore.KEYS.COMMUNITY_STORIES) || [];
       stories.unshift(story);
       OneDropStore.set(OneDropStore.KEYS.COMMUNITY_STORIES, stories);
 
-      wallSection.prepend(this._buildStoryCard(story));
+      const newCard = this._buildStoryCard(story, true);
+      wallSection.prepend(newCard);
+
       document.getElementById('od-global-modal')?.remove();
-      OneDropUI.showToast('Your story has been added to the community wall!', 'success');
+      OneDropUI.showToast('❤️ Thank you! Your story has been posted to the community wall.', 'success');
+
+      // Smooth scroll to the newly added card
+      newCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     });
   },
 
-  _buildStoryCard(s) {
+  _getInitials(name) {
+    if (!name) return 'OD';
+    const parts = name.trim().split(/\s+/);
+    if (parts.length >= 2) {
+      return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+    }
+    return name.slice(0, 2).toUpperCase();
+  },
+
+  _getBadgeSvg(badge) {
+    switch (badge) {
+      case '10-Time Donor':
+      case '5-Time Donor':
+      case 'Life Saver':
+        return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.5 13.5 17 22l-5-3-5 3 1.5-8.5"/></svg>';
+      case 'First-Time Hero':
+        return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C9 6 5 10.5 5 14.5A7 7 0 0 0 19 14.5C19 10.5 15 6 12 2Z"/></svg>';
+      case 'Drive Organizer':
+        return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>';
+      default:
+        return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C9 6 5 10.5 5 14.5A7 7 0 0 0 19 14.5C19 10.5 15 6 12 2Z"/></svg>';
+    }
+  },
+
+  _buildStoryCard(s, isNew = false) {
     const card = document.createElement('div');
-    card.className = 'donor-card';
+    card.className = `donor-card ${isNew ? 'newly-added' : ''}`;
     card.innerHTML = `
       <div class="donor-top">
-        <div class="donor-avatar">${s.initials}</div>
+        <div class="donor-avatar">${this._escapeHtml(s.initials || 'OD')}</div>
         <div>
-          <div class="donor-name">${s.name}</div>
-          <div class="donor-city">${s.city}</div>
+          <div class="donor-name">${this._escapeHtml(s.name)}</div>
+          <div class="donor-city">${this._escapeHtml(s.city || 'Community Member')}</div>
         </div>
       </div>
-      <p class="donor-quote">"${s.quote}"</p>
-      <span class="donor-badge">${s.badge}</span>
+      <p class="donor-quote">"${this._escapeHtml(s.quote)}"</p>
+      <span class="donor-badge">
+        ${this._getBadgeSvg(s.badge)}
+        ${this._escapeHtml(s.badge || 'Donor')}
+      </span>
     `;
     return card;
+  },
+
+  _escapeHtml(str) {
+    if (!str) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
   }
 };

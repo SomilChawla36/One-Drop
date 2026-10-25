@@ -1,0 +1,15 @@
+{
+  "name": "one-drop-blood-bank",
+  "version": "1.0.0",
+  "description": "One Drop Blood Bank Platform with data.json credentials storage",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [
+    "blood-bank",
+    "donation"
+  ],
+  "author": "",
+  "license": "ISC"
+}
