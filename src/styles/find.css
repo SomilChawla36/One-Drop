@@ -1,0 +1,897 @@
+/* ==========================================
+       RESET & BASE
+       ========================================== */
+    .page-find * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    .page-find {
+  min-height: 100vh;
+
+      font-family: 'Poppins', sans-serif;
+      background-color: #FFFFFF; /* Clean white/creamy background */
+      color: #1F2937; /* Dark navy/grey text */
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page-find a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .page-find button, .page-find input, .page-find select, .page-find textarea {
+      font: inherit;
+    }
+
+    .page-find .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Helper Utilities */
+    .page-find .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 50px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    
+    .page-find .badge-emergency {
+      background-color: #FEF2F2;
+      color: #EF4444;
+      border: 1px solid #FECACA;
+    }
+
+    .page-find .badge-verified {
+      background-color: #EFF6FF;
+      color: #3B82F6;
+      border: 1px solid #BFDBFE;
+      font-size: 0.7rem;
+      padding: 2px 8px;
+    }
+
+    .page-find .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .page-find .status-green { background-color: #10B981; }
+    .page-find .status-yellow { background-color: #F59E0B; }
+    .page-find .status-red { background-color: #EF4444; }
+
+    /* ==========================================
+       NAVBAR 
+       ========================================== */
+    .page-find .navbar {
+position: fixed;
+top: 0;
+left: 0;
+width: 100%;
+padding: 16px 40px;
+background: rgba(15, 15, 16, 0.55);
+backdrop-filter: blur(12px);
+-webkit-backdrop-filter: blur(12px);
+z-index: 1000;
+border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+.page-find .nav-container {
+display: flex;
+align-items: center;
+justify-content: space-between;
+max-width: 1400px;
+margin: 0 auto;
+}
+.page-find .logo {
+display: flex;
+align-items: center;
+gap: 10px;
+}
+.page-find .logo-icon {
+width: 40px;
+height: 40px;
+background: #dc2626;
+border-radius: 50%;
+display: flex;
+align-items: center;
+justify-content: center;
+}
+.page-find .logo-text {
+display: flex;
+flex-direction: column;
+line-height: 1;
+}
+.page-find .logo-name {
+font-size: 17px;
+font-weight: 700;
+color: #ffffff;
+}
+.page-find .logo-sub {
+font-size: 9px;
+font-weight: 500;
+color: #f87171;
+letter-spacing: 2px;
+margin-top: 3px;
+}
+.page-find .nav-links {
+display: flex;
+align-items: center;
+gap: 6px;
+background: rgba(255, 255, 255, 0.06);
+padding: 8px 12px;
+border-radius: 40px;
+border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.page-find .nav-links li {
+  list-style: none;
+}
+.page-find .nav-links li a {
+padding: 8px 16px;
+font-size: 14px;
+font-weight: 500;
+color: #d1d5db;
+border-radius: 30px;
+transition: color 0.25s ease, background 0.25s ease;
+display: inline-block;
+}
+.page-find .nav-links li a:hover {
+color: #ffffff;
+background: rgba(255, 255, 255, 0.08);
+}
+.page-find .nav-links li a.active {
+background: #ffffff;
+color: #0f0f10;
+}
+.page-find .nav-right {
+display: flex;
+align-items: center;
+gap: 12px;
+}
+.page-find .btn-request {
+background: #dc2626;
+color: #ffffff;
+padding: 11px 22px;
+border-radius: 30px;
+font-size: 14px;
+font-weight: 600;
+transition: background 0.25s ease, transform 0.25s ease;
+}
+.page-find .btn-request:hover {
+background: #b91c1c;
+transform: translateY(-2px);
+}
+.page-find .hamburger {
+display: none;
+flex-direction: column;
+gap: 5px;
+background: transparent;
+border: none;
+cursor: pointer;
+padding: 6px;
+}
+.page-find .hamburger span {
+width: 24px;
+height: 2px;
+background: #ffffff;
+border-radius: 2px;
+}
+
+
+    /* ==========================================
+       HERO & SEARCH SECTION
+       ========================================== */
+    .page-find .hero-section {
+      padding: 60px 0 40px 0;
+      text-align: center;
+      /* Soft radial glow matching the image */
+      background: radial-gradient(circle at top center, #FFF0F0 0%, #FFFFFF 50%);
+    }
+
+    .page-find .hero-title {
+      font-size: 3rem;
+      font-weight: 800;
+      margin: 16px 0;
+      letter-spacing: -1px;
+      color: #111827;
+    }
+
+    .page-find .hero-title span {
+      color: #EF4444;
+    }
+
+    .page-find .hero-subtitle {
+      color: #6B7280;
+      font-size: 1.1rem;
+      max-width: 600px;
+      margin: 0 auto 40px auto;
+    }
+
+    .page-find .search-card {
+      background-color: #FFFFFF;
+      border-radius: 16px;
+      padding: 32px;
+      border: 1px solid #E5E7EB;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+      max-width: 900px;
+      margin: 0 auto;
+      text-align: left;
+    }
+
+    .page-find .form-group-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #6B7280;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 12px;
+      display: block;
+    }
+
+    .page-find .blood-group-grid {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .page-find .blood-group-grid input[type="radio"] {
+      display: none;
+    }
+
+    .page-find .blood-chip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 48px;
+      border: 1.5px solid #E5E7EB;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 1rem;
+      color: #4B5563;
+      cursor: pointer;
+      background-color: #F9FAFB;
+      transition: all 0.2s ease;
+      user-select: none;
+    }
+
+    .page-find .blood-chip:hover {
+      border-color: #FECACA;
+      background-color: #FEF2F2;
+      color: #111827;
+    }
+
+    .page-find .blood-group-grid input[type="radio"]:checked + .blood-chip {
+      background-color: #EF4444;
+      color: #FFFFFF;
+      border-color: #EF4444;
+      box-shadow: 0 4px 10px rgba(239, 68, 68, 0.3);
+    }
+
+    .page-find .search-fields-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .page-find .input-wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .page-find .input-wrapper label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #4B5563;
+    }
+
+    .page-find .form-control {
+      width: 100%;
+      height: 46px;
+      padding: 0 16px;
+      border: 1px solid #E5E7EB;
+      border-radius: 8px;
+      background-color: #FFFFFF;
+      color: #1F2937;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .page-find .form-control:focus {
+      border-color: #EF4444;
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+    }
+
+    .page-find .btn-search {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      height: 52px;
+      background-color: #EF4444;
+      color: #FFFFFF;
+      font-weight: 600;
+      font-size: 1.05rem;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      transition: background-color 0.2s ease, transform 0.1s ease;
+      box-shadow: 0 4px 12px rgba(239, 68, 68, 0.25);
+    }
+
+    .page-find .btn-search:hover {
+      background-color: #DC2626;
+      transform: translateY(-2px);
+    }
+
+    /* ==========================================
+       DYNAMIC RESULTS WRAPPER
+       ========================================== */
+    .page-find .dynamic-results-wrapper {
+      margin-top: 40px;
+    }
+
+    .page-find .filter-bar {
+      background-color: #FFFFFF;
+      border: 1px solid #E5E7EB;
+      border-radius: 12px;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .page-find .filter-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .page-find .filter-chip {
+      background-color: #F9FAFB;
+      border: 1px solid #E5E7EB;
+      padding: 8px 16px;
+      border-radius: 50px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: #6B7280;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .page-find .filter-chip:hover, .page-find .filter-chip.active {
+      background-color: #FEF2F2;
+      color: #EF4444;
+      border-color: #FECACA;
+    }
+
+    .page-find .sort-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      color: #6B7280;
+    }
+
+    .page-find .results-map-layout {
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .page-find .results-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .page-find .result-card {
+      background-color: #FFFFFF;
+      border: 1px solid #E5E7EB;
+      border-radius: 12px;
+      padding: 24px;
+      transition: box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .page-find .result-card:hover {
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+      border-color: #D1D5DB;
+    }
+
+    
+
+    .page-find .result-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 12px;
+    }
+
+    .page-find .source-name {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #111827;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .page-find .distance-tag {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #6B7280;
+      background-color: #F3F4F6;
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+
+    .page-find .meta-info {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 0.85rem;
+      color: #6B7280;
+      margin-bottom: 16px;
+    }
+
+    .page-find .units-available-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .page-find .unit-pill {
+      background-color: #F9FAFB;
+      border: 1px solid #E5E7EB;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .page-find .unit-pill.highlight {
+      background-color: #ECFDF5;
+      color: #059669;
+      border-color: #A7F3D0;
+    }
+
+    .page-find .card-actions {
+      display: flex;
+      gap: 10px;
+      border-top: 1px solid #F3F4F6;
+      padding-top: 16px;
+    }
+
+    .page-find .btn-secondary {
+      background-color: #FFFFFF;
+      border: 1px solid #E5E7EB;
+      color: #374151;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .page-find .btn-secondary:hover {
+      background-color: #F3F4F6;
+    }
+
+    .page-find .btn-call {
+      background-color: #ECFDF5;
+      color: #059669;
+      border: 1px solid #A7F3D0;
+    }
+
+    .page-find .btn-call:hover {
+      background-color: #D1FAE5;
+    }
+
+    .page-find .map-container {
+      background-color: #F3F4F6;
+      border: 1px solid #E5E7EB;
+      border-radius: 12px;
+      height: 520px;
+      position: sticky;
+      top: 92px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .page-find .map-visual {
+      flex: 1;
+      background-color: #F9FAFB;
+      background-image: 
+        radial-gradient(#D1D5DB 1px, transparent 1px),
+        radial-gradient(#D1D5DB 1px, #F9FAFB 1px);
+      background-size: 20px 20px;
+      background-position: 0 0, 10px 10px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .page-find .map-pin {
+      position: absolute;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 0.75rem;
+      font-weight: bold;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+
+    .page-find .pin-user { background-color: #3B82F6; top: 50%; left: 45%; border: 2px solid white; }
+    .page-find .pin-bank-1 { background-color: #EF4444; top: 35%; left: 30%; }
+    .page-find .pin-bank-2 { background-color: #EF4444; top: 60%; left: 70%; }
+    .page-find .pin-hospital { background-color: #0EA5E9; top: 25%; left: 65%; }
+
+    .page-find .map-legend {
+      background-color: #FFFFFF;
+      padding: 12px 16px;
+      border-top: 1px solid #E5E7EB;
+      display: flex;
+      justify-content: space-around;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #6B7280;
+    }
+
+    .page-find .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* ==========================================
+       BLOOD AVAILABILITY & DONORS
+       ========================================== */
+    .page-find .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+
+    .page-find .section-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #111827;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .page-find .donors-section {
+      margin: 48px 0;
+    }
+
+    .page-find .donors-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 18px;
+    }
+
+    .page-find .donor-card {
+      background-color: #FFFFFF;
+      border: 1px solid #E5E7EB;
+      border-radius: 12px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .page-find .donor-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .page-find .donor-avatar-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .page-find .donor-avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background-color: #F3F4F6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      color: #6B7280;
+      border: 1px solid #E5E7EB;
+    }
+
+    .page-find .donor-name {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: #111827;
+    }
+
+    .page-find .donor-group-badge {
+      background-color: #FEF2F2;
+      color: #EF4444;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+
+    .page-find .donor-details {
+      font-size: 0.85rem;
+      color: #6B7280;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    /* CSS Checkbox Hack for Request Button */
+    .page-find .req-trigger { display: none; }
+    .page-find .text-sent { display: none; }
+    .page-find .req-trigger:checked + .req-btn .text-default { display: none; }
+    .page-find .req-trigger:checked + .req-btn .text-sent { display: inline-flex; }
+    .page-find .req-trigger:checked + .req-btn {
+      background-color: #ECFDF5 !important;
+      color: #10B981 !important;
+      border-color: #A7F3D0 !important;
+      pointer-events: none;
+    }
+
+    .page-find .availability-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: 14px;
+      margin-bottom: 40px;
+    }
+
+    .page-find .avail-card {
+      background-color: #FFFFFF;
+      border: 1px solid #E5E7EB;
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .page-find .avail-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    }
+
+    .page-find .avail-group {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #111827;
+      margin-bottom: 4px;
+    }
+
+    .page-find .avail-units {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #6B7280;
+      margin-bottom: 12px;
+    }
+
+    .page-find .avail-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 50px;
+      width: 100%;
+      justify-content: center;
+    }
+
+    /* ==========================================
+       EMERGENCY REQUEST FORM & ANIMATION
+       ========================================== */
+    .page-find .emergency-banner-box {
+      background: linear-gradient(135deg, #FEF2F2 0%, #FFFFFF 100%);
+      border: 1px solid #FECACA;
+      border-radius: 16px;
+      padding: 40px;
+      margin: 48px 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+      align-items: center;
+    }
+
+    .page-find .emergency-info h2 {
+      font-size: 1.75rem;
+      color: #EF4444;
+      margin-bottom: 8px;
+    }
+
+    .page-find .emergency-info p {
+      color: #4B5563;
+      margin-bottom: 20px;
+      font-size: 0.95rem;
+    }
+
+    .page-find .emergency-form {
+      background-color: #FFFFFF;
+      padding: 24px;
+      border-radius: 12px;
+      border: 1px solid #E5E7EB;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .page-find .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    /* Upgraded Emergency Pulse */
+    .page-find .emergency-trigger { display: none; }
+    .page-find .emergency-msg { display: none; }
+    .page-find .emergency-trigger:checked ~ .emergency-msg {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background-color: #FEF2F2;
+      color: #EF4444;
+      padding: 16px;
+      border-radius: 12px;
+      border: 2px solid #EF4444;
+      font-weight: 800;
+      font-size: 1rem;
+      margin-top: 16px;
+      text-align: center;
+      animation: emergencyPulse 1s ease-in-out infinite;
+    }
+    
+    @keyframes emergencyPulse {
+      0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.6); transform: scale(1); }
+      50% { box-shadow: 0 0 0 15px rgba(239, 68, 68, 0); transform: scale(1.02); background-color: #FEE2E2; }
+      100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); transform: scale(1); }
+    }
+    
+    .page-find .emergency-trigger:checked + .emergency-btn-label {
+      display: none;
+    }
+
+    /* ==========================================
+       FOOTER & DETAILS
+       ========================================== */
+    .page-find details summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: #EF4444;
+      outline: none;
+      list-style: none;
+    }
+
+    .page-find details summary::-webkit-details-marker { display: none; }
+
+    .page-find .compatibility-card {
+      background-color: #FFFFFF;
+      border: 1px solid #E5E7EB;
+      border-radius: 12px;
+      padding: 24px;
+      margin: 40px 0;
+    }
+
+    .page-find .compat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .page-find .compat-item {
+      background-color: #F9FAFB;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+    }
+
+    .page-find .compat-item strong {
+      color: #EF4444;
+    }
+
+    .page-find .donor-cta-banner {
+      background-color: #111827;
+      color: #FFFFFF;
+      border-radius: 16px;
+      padding: 48px;
+      text-align: center;
+      margin: 48px 0;
+    }
+
+    .page-find .donor-cta-banner h2 {
+      font-size: 1.8rem;
+      margin-bottom: 8px;
+    }
+
+    .page-find .donor-cta-banner p {
+      color: #9CA3AF;
+      margin-bottom: 24px;
+    }
+
+    .page-find .btn-cta-light {
+      background-color: #FFFFFF;
+      color: #111827;
+      padding: 12px 28px;
+      border-radius: 8px;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      display: inline-block;
+      transition: background-color 0.2s ease;
+    }
+
+    .page-find .btn-cta-light:hover {
+      background-color: #F3F4F6;
+    }
+
+    .page-find footer {
+      border-top: 1px solid #E5E7EB;
+      background-color: #FFFFFF;
+      padding: 32px 0;
+      text-align: center;
+      color: #6B7280;
+      font-size: 0.85rem;
+    }
+
+    /* Responsive */
+    @media (max-width: 992px) {
+
+      .page-find .results-map-layout { grid-template-columns: 1fr; }
+      .page-find .map-container { height: 300px; position: relative; top: 0; }
+      .page-find .emergency-banner-box { grid-template-columns: 1fr; }
+      .page-find .search-fields-grid { grid-template-columns: 1fr 1fr; }
+      .page-find .blood-group-grid { grid-template-columns: repeat(4, 1fr); }
+    
+}
+
+    @media (max-width: 768px) {
+
+      .page-find .nav-links { display: none; }
+      .page-find .hamburger { display: flex; }
+      .page-find .search-fields-grid { grid-template-columns: 1fr; }
+      .page-find .hero-title { font-size: 2rem; }
+      .page-find .form-row { grid-template-columns: 1fr; }
+      .page-find .filter-bar { flex-direction: column; align-items: flex-start; }
+    
+}

@@ -154,19 +154,33 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  // --- Static File Serving ---
+  // --- Static File Serving (React dist/ with SPA fallback) ---
+  const DIST_DIR = path.join(__dirname, 'dist');
   let safePath = path.normalize(pathname).replace(/^(\.\.[\/\\])+/, '');
-  if (safePath === '/' || safePath === '\\') {
-    safePath = path.join('html', 'index.html');
-  }
 
-  let filePath = path.join(__dirname, safePath);
-
-  // If path doesn't exist directly, check if it's inside /html/
-  if (!fs.existsSync(filePath)) {
-    const inHtmlPath = path.join(__dirname, 'html', safePath);
-    if (fs.existsSync(inHtmlPath)) {
-      filePath = inHtmlPath;
+  let filePath;
+  if (fs.existsSync(DIST_DIR)) {
+    const cleanRel = safePath === '/' || safePath === '\\' ? 'index.html' : safePath.replace(/^[/\\]+/, '');
+    filePath = path.join(DIST_DIR, cleanRel);
+    if (!fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
+      // Check root images/ if any, otherwise SPA fallback to dist/index.html
+      const rootAsset = path.join(__dirname, cleanRel);
+      if (cleanRel.startsWith('images') && fs.existsSync(rootAsset) && fs.statSync(rootAsset).isFile()) {
+        filePath = rootAsset;
+      } else {
+        filePath = path.join(DIST_DIR, 'index.html');
+      }
+    }
+  } else {
+    if (safePath === '/' || safePath === '\\') {
+      safePath = path.join('html', 'index.html');
+    }
+    filePath = path.join(__dirname, safePath);
+    if (!fs.existsSync(filePath)) {
+      const inHtmlPath = path.join(__dirname, 'html', safePath);
+      if (fs.existsSync(inHtmlPath)) {
+        filePath = inHtmlPath;
+      }
     }
   }
 
