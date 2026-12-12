@@ -191,7 +191,7 @@ border-radius: 2px;
        HERO & SEARCH SECTION
        ========================================== */
     .page-find .hero-section {
-      padding: 60px 0 40px 0;
+      padding: 120px 0 40px 0;
       text-align: center;
       /* Soft radial glow matching the image */
       background: radial-gradient(circle at top center, #FFF0F0 0%, #FFFFFF 50%);
@@ -895,3 +895,40 @@ border-radius: 2px;
       .page-find .filter-bar { flex-direction: column; align-items: flex-start; }
     
 }
+
+
+    .page-find .not-found-card {
+      background-color: #FFFFFF;
+      border: 1.5px dashed #FCA5A5;
+      border-radius: 16px;
+      padding: 40px 24px;
+      text-align: center;
+      box-shadow: 0 4px 14px rgba(239, 68, 68, 0.06);
+    }
+
+    .page-find .not-found-icon {
+      font-size: 2.5rem;
+      margin-bottom: 10px;
+    }
+
+    .page-find .not-found-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #DC2626;
+      letter-spacing: 0.04em;
+      margin-bottom: 8px;
+    }
+
+    .page-find .not-found-desc {
+      font-size: 0.95rem;
+      color: #4B5563;
+      max-width: 440px;
+      margin: 0 auto 20px;
+    }
+
+    .page-find .not-found-actions {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }

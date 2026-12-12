@@ -54,7 +54,7 @@ body {
   padding: 150px 20px 90px;
   text-align: center;
   overflow: hidden;
-  background: radial-gradient(circle at 50% 0%, rgba(220, 38, 38, 0.08) 0%, rgba(255, 255, 255, 0) 60%);
+  background: url('../images/why-donate-hero.jpg') center/cover no-repeat;
 }
 
 .wd-hero-inner {

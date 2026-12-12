@@ -26,7 +26,8 @@ const DEFAULT_USERS = [
 const DEFAULT_DONORS = [
   {
     id: 'dnr_1',
-    fullName: 'Aarav Sharma',
+    fullName: 'Somil Chawla',
+    phone: '+919464237448',
     bloodGroup: 'O+',
     city: 'Central City',
     distance: '3.4 km',
@@ -142,7 +143,14 @@ const OneDropContext = createContext(null);
 export function OneDropProvider({ children }) {
   const [users, setUsers] = useState(() => readStorage(KEYS.USERS, DEFAULT_USERS));
   const [currentUser, setCurrentUser] = useState(() => readStorage(KEYS.CURRENT_USER, null));
-  const [donors, setDonors] = useState(() => readStorage(KEYS.DONORS, DEFAULT_DONORS));
+  const [donors, setDonors] = useState(() => {
+    const saved = readStorage(KEYS.DONORS, DEFAULT_DONORS);
+    return saved.map((d) =>
+      d.id === 'dnr_1' && (d.fullName === 'Aarav Sharma' || !d.phone)
+        ? { ...d, fullName: 'Somil Chawla', phone: '+919464237448' }
+        : d
+    );
+  });
   const [certificates, setCertificates] = useState(() =>
     readStorage(KEYS.CERTIFICATES, DEFAULT_CERTIFICATES)
   );

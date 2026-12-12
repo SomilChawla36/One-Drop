@@ -189,7 +189,7 @@ border-radius: 2px;
        HERO & SEARCH SECTION
        ========================================== */
     .hero-section {
-      padding: 60px 0 40px 0;
+      padding: 120px 0 40px 0;
       text-align: center;
       /* Soft radial glow matching the image */
       background: radial-gradient(circle at top center, #FFF0F0 0%, #FFFFFF 50%);

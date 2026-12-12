@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useOneDrop } from '../context/OneDropContext';
 import '../styles/find.css';
@@ -20,8 +20,11 @@ const BLOOD_SOURCES = [
     distanceKm: 2.1,
     eta: 'Approx. 8 mins',
     hours: 'Open 24/7',
+    verifiedMinutesAgo: 6,
     verifiedAgo: 'Verified 6 minutes ago',
     callLabel: '📞 Call Bank',
+    phone: '+91 (022) 2899-4400',
+    address: '14 Health Plaza, Sector 4, Central City',
     units: [
       { group: 'O+', count: 31 },
       { group: 'A+', count: 24 },
@@ -31,33 +34,264 @@ const BLOOD_SOURCES = [
   },
   {
     id: 'src_2',
+    name: 'Apollo Lifeline Blood Center',
+    badge: '✓ Verified Bank',
+    type: 'bank',
+    distanceKm: 3.2,
+    eta: 'Approx. 11 mins',
+    hours: 'Open 24/7',
+    verifiedMinutesAgo: 4,
+    verifiedAgo: 'Verified 4 minutes ago',
+    callLabel: '📞 Call Bank',
+    phone: '+91 (022) 2899-5120',
+    address: '88 Park Avenue, Medical District',
+    units: [
+      { group: 'A+', count: 18 },
+      { group: 'B+', count: 9 },
+      { group: 'O-', count: 5 },
+      { group: 'AB-', count: 2 },
+    ],
+  },
+  {
+    id: 'src_3',
     name: 'Metro Red Cross Center',
     badge: '✓ Verified Bank',
     type: 'bank',
     distanceKm: 4.5,
     eta: 'Approx. 14 mins',
     hours: 'Open Now',
+    verifiedMinutesAgo: 12,
     verifiedAgo: 'Verified 12 minutes ago',
     callLabel: '📞 Call Bank',
+    phone: '+91 (022) 2411-7890',
+    address: '205 Red Cross Marg, Civic Square',
     units: [
       { group: 'O+', count: 14 },
       { group: 'O-', count: 2 },
       { group: 'A-', count: 4 },
+      { group: 'B-', count: 3 },
     ],
   },
   {
-    id: 'src_3',
+    id: 'src_4',
+    name: 'Mercy General Hospital',
+    badge: '✓ Hospital Stock',
+    type: 'hospital',
+    distanceKm: 4.9,
+    eta: 'Approx. 15 mins',
+    hours: 'Open 24/7',
+    verifiedMinutesAgo: 16,
+    verifiedAgo: 'Verified 16 minutes ago',
+    callLabel: '📞 Call Emergency',
+    phone: '+91 (022) 2650-1122',
+    address: '92 Mercy Lane, East Wing',
+    units: [
+      { group: 'A-', count: 6 },
+      { group: 'B+', count: 11 },
+      { group: 'O+', count: 7 },
+      { group: 'AB+', count: 3 },
+    ],
+  },
+  {
+    id: 'src_5',
     name: 'St. Jude Memorial Hospital',
     badge: '✓ Hospital Stock',
     type: 'hospital',
     distanceKm: 5.8,
     eta: 'Approx. 18 mins',
     hours: 'Open 24/7',
+    verifiedMinutesAgo: 20,
     verifiedAgo: 'Verified 20 minutes ago',
     callLabel: '📞 Call Emergency',
+    phone: '+91 (022) 2774-9000',
+    address: '410 St. Jude Road, North Block',
     units: [
       { group: 'O+', count: 8 },
       { group: 'B+', count: 19 },
+      { group: 'A+', count: 10 },
+    ],
+  },
+  {
+    id: 'src_6',
+    name: 'LifeStream Regional Blood Bank',
+    badge: '✓ Verified Bank',
+    type: 'bank',
+    distanceKm: 7.4,
+    eta: 'Approx. 21 mins',
+    hours: 'Open 24/7',
+    verifiedMinutesAgo: 9,
+    verifiedAgo: 'Verified 9 minutes ago',
+    callLabel: '📞 Call Bank',
+    phone: '+91 (022) 2540-3388',
+    address: '19 LifeStream Tower, Link Road',
+    units: [
+      { group: 'O+', count: 22 },
+      { group: 'O-', count: 6 },
+      { group: 'B-', count: 4 },
+      { group: 'AB-', count: 3 },
+    ],
+  },
+  {
+    id: 'src_7',
+    name: 'Sunrise Medical Institute',
+    badge: '✓ Hospital Stock',
+    type: 'hospital',
+    distanceKm: 8.9,
+    eta: 'Approx. 25 mins',
+    hours: 'Open Now',
+    verifiedMinutesAgo: 18,
+    verifiedAgo: 'Verified 18 minutes ago',
+    callLabel: '📞 Call Emergency',
+    phone: '+91 (022) 2388-6060',
+    address: '302 Sunrise Boulevard, West End',
+    units: [
+      { group: 'A+', count: 15 },
+      { group: 'A-', count: 5 },
+      { group: 'AB+', count: 8 },
+      { group: 'B+', count: 6 },
+    ],
+  },
+  {
+    id: 'src_8',
+    name: 'National Plasma & Blood Hub',
+    badge: '✓ Verified Bank',
+    type: 'bank',
+    distanceKm: 12.6,
+    eta: 'Approx. 30 mins',
+    hours: 'Open 24/7',
+    verifiedMinutesAgo: 5,
+    verifiedAgo: 'Verified 5 minutes ago',
+    callLabel: '📞 Call Bank',
+    phone: '+91 (022) 2901-7700',
+    address: '77 National Complex, Ring Road',
+    units: [
+      { group: 'O+', count: 40 },
+      { group: 'A+', count: 28 },
+      { group: 'B+', count: 21 },
+      { group: 'O-', count: 9 },
+      { group: 'AB-', count: 4 },
+    ],
+  },
+  {
+    id: 'src_9',
+    name: 'Green Valley Trauma Center',
+    badge: '✓ Hospital Stock',
+    type: 'hospital',
+    distanceKm: 16.2,
+    eta: 'Approx. 36 mins',
+    hours: 'Open 24/7',
+    verifiedMinutesAgo: 14,
+    verifiedAgo: 'Verified 14 minutes ago',
+    callLabel: '📞 Call Emergency',
+    phone: '+91 (022) 2445-8181',
+    address: '55 Green Valley Highway, Sector 12',
+    units: [
+      { group: 'B-', count: 7 },
+      { group: 'O-', count: 4 },
+      { group: 'A+', count: 12 },
+      { group: 'AB+', count: 6 },
+    ],
+  },
+  {
+    id: 'src_10',
+    name: 'HopeCare Blood Bank',
+    badge: '✓ Verified Bank',
+    type: 'bank',
+    distanceKm: 21.5,
+    eta: 'Approx. 44 mins',
+    hours: 'Open Now',
+    verifiedMinutesAgo: 28,
+    verifiedAgo: 'Verified 28 minutes ago',
+    callLabel: '📞 Call Bank',
+    phone: '+91 (022) 2612-9494',
+    address: '128 Hope Avenue, South Metro',
+    units: [
+      { group: 'O+', count: 19 },
+      { group: 'B+', count: 16 },
+      { group: 'A-', count: 8 },
+      { group: 'AB-', count: 5 },
+    ],
+  },
+  {
+    id: 'src_11',
+    name: 'Apex Regional Transfusion Center',
+    badge: '✓ Verified Bank',
+    type: 'bank',
+    distanceKm: 29.4,
+    eta: 'Approx. 52 mins',
+    hours: 'Open 24/7',
+    verifiedMinutesAgo: 11,
+    verifiedAgo: 'Verified 11 minutes ago',
+    callLabel: '📞 Call Bank',
+    phone: '+91 (022) 2800-3131',
+    address: '401 Apex Bio Park, Phase 2',
+    units: [
+      { group: 'O+', count: 35 },
+      { group: 'A+', count: 29 },
+      { group: 'B+', count: 24 },
+      { group: 'O-', count: 11 },
+      { group: 'B-', count: 6 },
+    ],
+  },
+  {
+    id: 'src_12',
+    name: "St. Mary's Multi-Specialty Hospital",
+    badge: '✓ Hospital Stock',
+    type: 'hospital',
+    distanceKm: 34.8,
+    eta: 'Approx. 58 mins',
+    hours: 'Open 24/7',
+    verifiedMinutesAgo: 22,
+    verifiedAgo: 'Verified 22 minutes ago',
+    callLabel: '📞 Call Emergency',
+    phone: '+91 (022) 2555-7272',
+    address: "18 St. Mary's Cross, Lakeview",
+    units: [
+      { group: 'AB+', count: 12 },
+      { group: 'AB-', count: 6 },
+      { group: 'A-', count: 9 },
+      { group: 'O+', count: 15 },
+    ],
+  },
+  {
+    id: 'src_13',
+    name: 'Central District Blood Depot',
+    badge: '✓ Verified Bank',
+    type: 'bank',
+    distanceKm: 42.0,
+    eta: 'Approx. 65 mins',
+    hours: 'Open Now',
+    verifiedMinutesAgo: 35,
+    verifiedAgo: 'Verified 35 minutes ago',
+    callLabel: '📞 Call Bank',
+    phone: '+91 (022) 2710-4545',
+    address: '9 District Hospital Campus, Outer Ring',
+    units: [
+      { group: 'O+', count: 27 },
+      { group: 'B+', count: 18 },
+      { group: 'B-', count: 8 },
+      { group: 'A+', count: 14 },
+    ],
+  },
+  {
+    id: 'src_14',
+    name: 'MedCore Emergency Blood Bank',
+    badge: '✓ Verified Bank',
+    type: 'bank',
+    distanceKm: 47.5,
+    eta: 'Approx. 72 mins',
+    hours: 'Open 24/7',
+    verifiedMinutesAgo: 7,
+    verifiedAgo: 'Verified 7 minutes ago',
+    callLabel: '📞 Call Bank',
+    phone: '+91 (022) 2990-1010',
+    address: '62 MedCore Industrial Estate, Highway 9',
+    units: [
+      { group: 'O-', count: 12 },
+      { group: 'A-', count: 11 },
+      { group: 'B-', count: 9 },
+      { group: 'AB-', count: 7 },
+      { group: 'O+', count: 25 },
     ],
   },
 ];
@@ -88,6 +322,7 @@ export default function FindBloodPage() {
   const [urgency, setUrgency] = useState('Emergency');
   const [selectedFilter, setSelectedFilter] = useState('All Sources');
   const [sortBy, setSortBy] = useState('Nearest Distance');
+  const resultsRef = useRef(null);
 
   // Emergency form state
   const [emgGroup, setEmgGroup] = useState('Select Group');
@@ -101,28 +336,19 @@ export default function FindBloodPage() {
     document.title = 'Find Blood Near You | One Drop';
   }, []);
 
-  const handleGroupChange = (group) => {
-    setSelectedGroup(group);
-    showToast(`Filtered for blood group: ${group}`, 'info', 2000);
-  };
-
-  const handleSearch = () => {
-    showToast(`Searching ${selectedGroup} units near ${location || 'City'}...`, 'info');
-  };
+  const maxRadiusKm = parseInt(radius, 10) || 10;
+  const requiredUnits = Math.max(1, parseInt(unitsRequired, 10) || 1);
 
   const filteredSources = BLOOD_SOURCES.filter((src) => {
-    const hasGroup = src.units.some((u) => u.group === selectedGroup);
-    if (!hasGroup) return false;
+    if (src.distanceKm > maxRadiusKm) return false;
+    const matchingUnit = src.units.find((u) => u.group === selectedGroup);
+    if (!matchingUnit || matchingUnit.count < requiredUnits) return false;
+
+    if (selectedFilter === 'Blood Banks' && src.type !== 'bank') return false;
+    if (selectedFilter === 'Hospitals' && src.type !== 'hospital') return false;
     if (
-      selectedFilter === 'Blood Banks' &&
-      !src.name.toLowerCase().includes('blood bank') &&
-      !src.name.toLowerCase().includes('center')
-    ) {
-      return false;
-    }
-    if (
-      selectedFilter === 'Hospitals' &&
-      !src.name.toLowerCase().includes('hospital')
+      selectedFilter === 'Available Now' &&
+      !src.hours.toLowerCase().includes('open')
     ) {
       return false;
     }
@@ -134,8 +360,31 @@ export default function FindBloodPage() {
       const bStock = b.units.find((u) => u.group === selectedGroup)?.count || 0;
       return bStock - aStock;
     }
+    if (sortBy === 'Recently Updated') {
+      return a.verifiedMinutesAgo - b.verifiedMinutesAgo;
+    }
     return 0;
   });
+
+  const handleGroupChange = (group) => {
+    setSelectedGroup(group);
+    showToast(`Filtered for blood group: ${group}`, 'info', 2000);
+  };
+
+  const handleSearch = () => {
+    resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (filteredSources.length === 0) {
+      showToast(
+        `NOT FOUND: No sources within ${radius} with ${requiredUnits}+ units of ${selectedGroup}.`,
+        'error'
+      );
+    } else {
+      showToast(
+        `Found ${filteredSources.length} source${filteredSources.length > 1 ? 's' : ''} within ${radius} for ${selectedGroup} (${requiredUnits}+ units).`,
+        'info'
+      );
+    }
+  };
 
   const matchedDonors = donors.filter((d) => {
     if (selectedGroup === 'O+')
@@ -148,25 +397,27 @@ export default function FindBloodPage() {
     return d.bloodGroup === selectedGroup;
   });
 
-  const handleViewDetails = (bankName) => {
+  const handleViewDetails = (src) => {
     openModal(
-      `Details: ${bankName}`,
+      `Details: ${src.name}`,
       <div style={{ fontSize: '0.95rem', lineHeight: 1.7, color: '#374151' }}>
         <p>
-          <strong>Facility Type:</strong> Certified Regional Transfusion Bank
+          <strong>Facility Type:</strong>{' '}
+          {src.type === 'hospital'
+            ? 'Accredited Hospital Blood Stock'
+            : 'Certified Regional Transfusion Bank'}
         </p>
         <p>
-          <strong>Operating Hours:</strong> 24 Hours / 7 Days a week
+          <strong>Address:</strong> {src.address}
         </p>
         <p>
-          <strong>Licence:</strong> Central Drug Standard Control Approved
-          (#DL-2024-889)
+          <strong>Distance:</strong> {src.distanceKm} km ({src.eta})
         </p>
         <p>
-          <strong>Storage Capacity:</strong> 450 Whole Units / 120 Plasma Units
+          <strong>Operating Hours:</strong> {src.hours}
         </p>
         <p>
-          <strong>Emergency Transport:</strong> Available within 15 mins
+          <strong>Last Verified:</strong> {src.verifiedAgo}
         </p>
         <div
           style={{
@@ -177,7 +428,7 @@ export default function FindBloodPage() {
             color: '#b91c1c',
           }}
         >
-          📞 Call Desk: <strong>+91 (022) 2899-4400</strong>
+          📞 Call Desk: <strong>{src.phone}</strong>
         </div>
       </div>
     );
@@ -207,28 +458,73 @@ export default function FindBloodPage() {
     );
   };
 
-  const handleEmergencyBroadcast = () => {
+  const formatToE164 = (raw) => {
+    const cleaned = raw.trim().replace(/[\s\-()]/g, '');
+    // If 10-digit Indian mobile number without country code, default to +91
+    if (/^[6-9]\d{9}$/.test(cleaned)) {
+      return `+91${cleaned}`;
+    }
+    // If 11-digit starting with 0 followed by 10 digits, convert to +91
+    if (/^0[6-9]\d{9}$/.test(cleaned)) {
+      return `+91${cleaned.slice(1)}`;
+    }
+    // Strict E.164 check: + followed by 7 to 15 digits (first digit 1-9)
+    if (/^\+[1-9]\d{6,14}$/.test(cleaned)) {
+      return cleaned;
+    }
+    return null;
+  };
+
+  const handleEmergencyBroadcast = async () => {
     if (!emgHospital.trim() || !emgPhone.trim()) {
       showToast('Please provide hospital name and contact phone.', 'error');
       return;
     }
 
+    const e164Phone = formatToE164(emgPhone);
+    if (!e164Phone) {
+      showToast('Enter a valid E.164 phone number (e.g. +919876543210).', 'error');
+      return;
+    }
+
+    setEmgPhone(e164Phone);
     const units = emgUnits || 2;
     const emergency = {
       id: 'emg_' + Date.now(),
       group: emgGroup,
       units,
       hospital: emgHospital.trim(),
-      phone: emgPhone.trim(),
+      phone: e164Phone,
       requiredBy: emgRequiredBy,
       timestamp: new Date().toISOString(),
     };
-    addEmergencyBroadcast(emergency);
-    setEmgBroadcastMsg({
-      units,
-      group: emgGroup,
-      hospital: emgHospital.trim(),
-    });
+
+    try {
+      const res = await fetch('/api/emergency-sms', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          group: emgGroup,
+          units,
+          hospital: emgHospital.trim(),
+          phone: e164Phone,
+          requiredBy: emgRequiredBy,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        showToast(data.message || 'Failed to send emergency SMS.', 'error');
+        return;
+      }
+      addEmergencyBroadcast(emergency);
+      setEmgBroadcastMsg({
+        units,
+        group: emgGroup,
+        hospital: emgHospital.trim(),
+      });
+    } catch (err) {
+      showToast('Could not reach SMS server. Make sure server.js is running.', 'error');
+    }
   };
 
   return (
@@ -302,7 +598,7 @@ export default function FindBloodPage() {
                     className="form-control"
                     value={unitsRequired}
                     min="1"
-                    max="10"
+                    max="100"
                     onChange={(e) => setUnitsRequired(e.target.value)}
                   />
                 </div>
@@ -335,7 +631,12 @@ export default function FindBloodPage() {
 
         {/* CONTENT WRAPPER */}
         <div className="container">
-          <div className="dynamic-results-wrapper">
+          <div
+            className="dynamic-results-wrapper"
+            id="blood-results"
+            ref={resultsRef}
+            style={{ scrollMarginTop: '96px' }}
+          >
             <div className="filter-bar">
               <div className="filter-group">
                 <span
@@ -400,88 +701,128 @@ export default function FindBloodPage() {
                       color: '#111827',
                     }}
                   >
-                    {filteredSources.length} Blood Sources Found for{' '}
-                    {selectedGroup}
+                    {filteredSources.length > 0
+                      ? `${filteredSources.length} Blood Source${filteredSources.length > 1 ? 's' : ''} Found for ${selectedGroup}`
+                      : `NOT FOUND — 0 Blood Sources for ${selectedGroup}`}
                   </h3>
                   <p style={{ fontSize: '0.85rem', color: '#6B7280' }}>
-                    Showing verified availability within {radius} radius
+                    Showing verified availability within {radius} radius · Min{' '}
+                    {requiredUnits} unit{requiredUnits > 1 ? 's' : ''} ·{' '}
+                    {location || 'Central City'} ({urgency})
                   </p>
                 </div>
 
-                {filteredSources.map((src) => (
-                  <div className="result-card" key={src.id}>
-                    <div className="result-card-header">
-                      <div>
-                        <div className="source-name">
-                          {src.name}{' '}
-                          <span className="badge badge-verified">
-                            {src.badge}
-                          </span>
-                        </div>
-                        <div
-                          className="meta-info"
-                          style={{ marginTop: '6px', marginBottom: '12px' }}
-                        >
-                          <span>📍 {src.distanceKm} km away</span>
-                          <span>🚗 {src.eta}</span>
-                          <span style={{ color: '#10B981', fontWeight: 600 }}>
-                            🟢 {src.hours}
-                          </span>
-                        </div>
-                      </div>
-                      <span className="distance-tag">{src.distanceKm} km</span>
-                    </div>
-
-                    <div className="units-available-pills">
-                      {src.units.map((u) => (
-                        <span
-                          key={u.group}
-                          className={`unit-pill${
-                            u.group === selectedGroup ? ' highlight' : ''
-                          }`}
-                        >
-                          {u.group} ({u.count} Units)
-                        </span>
-                      ))}
-                    </div>
-
-                    <p
-                      style={{
-                        fontSize: '0.75rem',
-                        color: '#9CA3AF',
-                        marginBottom: '16px',
-                      }}
-                    >
-                      {src.verifiedAgo}
+                {filteredSources.length === 0 ? (
+                  <div className="not-found-card">
+                    <div className="not-found-icon">🔍</div>
+                    <h4 className="not-found-title">NOT FOUND</h4>
+                    <p className="not-found-desc">
+                      No blood bank or hospital within <strong>{radius}</strong>{' '}
+                      currently has at least{' '}
+                      <strong>
+                        {requiredUnits} unit{requiredUnits > 1 ? 's' : ''}
+                      </strong>{' '}
+                      of <strong>{selectedGroup}</strong>.
                     </p>
-
-                    <div className="card-actions">
+                    <div className="not-found-actions">
+                      {maxRadiusKm < 50 && (
+                        <button
+                          type="button"
+                          className="btn-secondary btn-call"
+                          onClick={() => setRadius('50 km')}
+                        >
+                          Expand Radius to 50 km
+                        </button>
+                      )}
                       <button
                         type="button"
                         className="btn-secondary"
-                        onClick={() => handleViewDetails(src.name)}
+                        onClick={() => {
+                          setRadius('25 km');
+                          setUnitsRequired(1);
+                          setSelectedFilter('All Sources');
+                        }}
                       >
-                        View Details
-                      </button>
-                      <button
-                        type="button"
-                        className="btn-secondary"
-                        onClick={() =>
-                          showToast(`Navigating to ${src.name}...`, 'info')
-                        }
-                      >
-                        Get Directions
-                      </button>
-                      <button
-                        type="button"
-                        className="btn-secondary btn-call"
-                        onClick={handleCallBank}
-                      >
-                        {src.callLabel}
+                        Reset Filters
                       </button>
                     </div>
                   </div>
-                ))}
+                ) : (
+                  filteredSources.map((src) => (
+                    <div className="result-card" key={src.id}>
+                      <div className="result-card-header">
+                        <div>
+                          <div className="source-name">
+                            {src.name}{' '}
+                            <span className="badge badge-verified">
+                              {src.badge}
+                            </span>
+                          </div>
+                          <div
+                            className="meta-info"
+                            style={{ marginTop: '6px', marginBottom: '12px' }}
+                          >
+                            <span>📍 {src.distanceKm} km away</span>
+                            <span>🚗 {src.eta}</span>
+                            <span style={{ color: '#10B981', fontWeight: 600 }}>
+                              🟢 {src.hours}
+                            </span>
+                          </div>
+                        </div>
+                        <span className="distance-tag">{src.distanceKm} km</span>
+                      </div>
+
+                      <div className="units-available-pills">
+                        {src.units.map((u) => (
+                          <span
+                            key={u.group}
+                            className={`unit-pill${
+                              u.group === selectedGroup ? ' highlight' : ''
+                            }`}
+                          >
+                            {u.group} ({u.count} Units)
+                          </span>
+                        ))}
+                      </div>
+
+                      <p
+                        style={{
+                          fontSize: '0.75rem',
+                          color: '#9CA3AF',
+                          marginBottom: '16px',
+                        }}
+                      >
+                        {src.verifiedAgo}
+                      </p>
+
+                      <div className="card-actions">
+                        <button
+                          type="button"
+                          className="btn-secondary"
+                          onClick={() => handleViewDetails(src)}
+                        >
+                          View Details
+                        </button>
+                        <button
+                          type="button"
+                          className="btn-secondary"
+                          onClick={() =>
+                            showToast(`Navigating to ${src.name}...`, 'info')
+                          }
+                        >
+                          Get Directions
+                        </button>
+                        <button
+                          type="button"
+                          className="btn-secondary btn-call"
+                          onClick={handleCallBank}
+                        >
+                          {src.callLabel}
+                        </button>
+                      </div>
+                    </div>
+                  ))
+                )}
               </div>
 
               {/* MAP AREA */}
@@ -490,15 +831,22 @@ export default function FindBloodPage() {
                   <div className="map-pin pin-user" title="Your Location">
                     You
                   </div>
-                  <div className="map-pin pin-bank-1" title="CityCare Blood Bank">
-                    🩸
-                  </div>
-                  <div className="map-pin pin-bank-2" title="Metro Red Cross">
-                    🩸
-                  </div>
-                  <div className="map-pin pin-hospital" title="St. Jude Hospital">
-                    🏥
-                  </div>
+                  {filteredSources.slice(0, 3).map((src, idx) => {
+                    const pinClasses = [
+                      'pin-bank-1',
+                      'pin-bank-2',
+                      'pin-hospital',
+                    ];
+                    return (
+                      <div
+                        key={src.id}
+                        className={`map-pin ${pinClasses[idx]}`}
+                        title={`${src.name} (${src.distanceKm} km)`}
+                      >
+                        {src.type === 'hospital' ? '🏥' : '🩸'}
+                      </div>
+                    );
+                  })}
                 </div>
                 <div className="map-legend">
                   <div className="legend-item">
@@ -696,7 +1044,7 @@ export default function FindBloodPage() {
                   <input
                     type="tel"
                     className="form-control"
-                    placeholder="Contact number"
+                    placeholder="Enter Phone No."
                     value={emgPhone}
                     onChange={(e) => setEmgPhone(e.target.value)}
                   />

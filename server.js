@@ -1,7 +1,14 @@
+require('dotenv').config();
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const url = require('url');
+const twilio = require('twilio');
+
+const twilioClient =
+  process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN
+    ? twilio(process.env.TWILIO_ACCOUNT_SID, process.env.TWILIO_AUTH_TOKEN)
+    : null;
 
 const PORT = process.env.PORT || 3000;
 const DATA_FILE = path.join(__dirname, 'data.json');
@@ -117,6 +124,47 @@ const server = http.createServer((req, res) => {
         console.error('Sign up error:', err.message);
         res.writeHead(500, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ success: false, message: 'Server error processing signup.' }));
+      }
+    });
+    return;
+  }
+
+  // --- API: Send Emergency SMS via Twilio ---
+  if (req.method === 'POST' && pathname === '/api/emergency-sms') {
+    let body = '';
+    req.on('data', chunk => { body += chunk; });
+    req.on('end', async () => {
+      try {
+        if (!twilioClient || !process.env.TWILIO_PHONE_NUMBER || !process.env.EMERGENCY_RECEIVER_PHONE) {
+          res.writeHead(500, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ success: false, message: 'Twilio is not configured on the server.' }));
+          return;
+        }
+
+        const { group, units, hospital, phone, requiredBy } = JSON.parse(body || '{}');
+        if (!group || !hospital || !phone) {
+          res.writeHead(400, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ success: false, message: 'Missing required emergency details.' }));
+          return;
+        }
+
+        const smsBody =
+          process.env.TWILIO_TRIAL_BODY || 'sms_appointment_reminders';
+
+        const message = await twilioClient.messages.create({
+          body: smsBody,
+          from: process.env.TWILIO_PHONE_NUMBER,
+          to: process.env.EMERGENCY_RECEIVER_PHONE,
+        });
+
+        console.log(`[EMERGENCY SMS] Sent SID ${message.sid} to ${process.env.EMERGENCY_RECEIVER_PHONE}`);
+
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: true, sid: message.sid }));
+      } catch (err) {
+        console.error('Twilio SMS error:', err.message);
+        res.writeHead(500, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: false, message: err.message || 'Failed to send SMS.' }));
       }
     });
     return;
